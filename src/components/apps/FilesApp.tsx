@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { VirtualFile, FileType } from '../../types/os';
 import { sound } from '../../utils/sound';
+import { FolderGlassIcon, DocumentGlassIcon } from '../desktop/LiquidIcons';
 
 interface FilesAppProps {
   files: VirtualFile[];
@@ -234,10 +235,10 @@ export const FilesApp: React.FC<FilesAppProps> = ({ files, onUpdateFiles, onOpen
 
   const getFileIcon = (type: FileType, className = "w-5 h-5") => {
     switch (type) {
-      case 'folder': return <Folder className={`${className} text-sky-400 fill-sky-400/20`} />;
+      case 'folder': return <FolderGlassIcon className={className} />;
       case 'image': return <ImageIcon className={`${className} text-rose-400`} />;
       case 'code': return <CodeIcon className={`${className} text-emerald-400`} />;
-      case 'document': default: return <FileText className={`${className} text-slate-300`} />;
+      case 'document': default: return <DocumentGlassIcon className={className} />;
     }
   };
 
@@ -273,7 +274,7 @@ export const FilesApp: React.FC<FilesAppProps> = ({ files, onUpdateFiles, onOpen
                 : 'text-slate-300 hover:bg-white/8 hover:text-white'
             } ${dragOverTargetId === null ? 'ring-2 ring-sky-400' : ''}`}
           >
-            <Folder className="w-4 h-4 text-sky-400" />
+            <FolderGlassIcon className="w-4 h-4" />
             <span>Desktop</span>
           </button>
 
@@ -291,7 +292,7 @@ export const FilesApp: React.FC<FilesAppProps> = ({ files, onUpdateFiles, onOpen
                     : 'text-slate-300 hover:bg-white/8 hover:text-white'
                 } ${isHovered ? 'ring-2 ring-sky-400 bg-sky-500/20' : ''}`}
               >
-                <Folder className="w-4 h-4 text-sky-400" />
+                <FolderGlassIcon className="w-4 h-4" />
                 <span className="truncate">{folder.name}</span>
               </button>
             );
@@ -438,7 +439,9 @@ export const FilesApp: React.FC<FilesAppProps> = ({ files, onUpdateFiles, onOpen
         >
           {currentItems.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-slate-500 text-center">
-              <Folder className="w-12 h-12 text-slate-700 stroke-1 mb-2" />
+              <div className="mb-3 opacity-80">
+                <FolderGlassIcon size={56} />
+              </div>
               <p className="text-sm font-medium text-slate-400">Empty directory</p>
               <p className="text-xs text-slate-500 mt-1 max-w-xs">
                 Drag and drop files here from your computer, or create folders and notes.
@@ -478,7 +481,7 @@ export const FilesApp: React.FC<FilesAppProps> = ({ files, onUpdateFiles, onOpen
                       {item.previewUrl ? (
                         <img src={item.previewUrl} alt={item.name} className="w-full h-full object-cover" />
                       ) : (
-                        getFileIcon(item.type, "w-8 h-8")
+                        getFileIcon(item.type, item.type === 'folder' || item.type === 'document' ? "w-10 h-10" : "w-8 h-8")
                       )}
                     </div>
 

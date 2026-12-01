@@ -16,7 +16,8 @@ import {
   Lock,
   Play,
   Pause,
-  ChevronRight
+  ChevronRight,
+  RotateCw
 } from 'lucide-react';
 import { SystemSettings, WallpaperPreset } from '../../types/os';
 import { sound } from '../../utils/sound';
@@ -28,6 +29,7 @@ interface ControlCenterProps {
   onUpdateSettings: (newSettings: Partial<SystemSettings>) => void;
   onOpenApp: (appId: any) => void;
   onRestartSystem: () => void;
+  onRebootSystem?: () => void;
 }
 
 export const ControlCenter: React.FC<ControlCenterProps> = ({
@@ -37,11 +39,13 @@ export const ControlCenter: React.FC<ControlCenterProps> = ({
   onUpdateSettings,
   onOpenApp,
   onRestartSystem,
+  onRebootSystem,
 }) => {
   if (!isOpen) return null;
 
   const isAmbientPlaying = sound.isPlayingAmbient();
-  const currentTrack = sound.getCurrentTrack();
+  const trackObj = sound.getCurrentTrack();
+  const trackTitle = typeof trackObj === 'string' ? trackObj : trackObj?.title || 'Midnight Cyber Drift';
 
   const handleToggleAmbient = () => {
     sound.playClick();
@@ -183,7 +187,7 @@ export const ControlCenter: React.FC<ControlCenterProps> = ({
               <Radio className="w-4 h-4 text-emerald-300" />
             </div>
             <div className="min-w-0">
-              <h5 className="text-xs font-semibold text-white truncate">{currentTrack}</h5>
+              <h5 className="text-xs font-semibold text-white truncate">{trackTitle}</h5>
               <span className="text-[10px] text-slate-400 block truncate">Ambient Flow Engine</span>
             </div>
           </div>
@@ -216,10 +220,20 @@ export const ControlCenter: React.FC<ControlCenterProps> = ({
           </button>
 
           <div className="flex items-center gap-1">
+            {onRebootSystem && (
+              <button
+                onClick={() => { sound.playClick(); onClose(); onRebootSystem(); }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
+                title="Reboot OS"
+              >
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>Reboot</span>
+              </button>
+            )}
             <button
               onClick={() => { sound.playClick(); onRestartSystem(); onClose(); }}
               className="p-2 rounded-xl hover:bg-rose-500/20 hover:text-rose-300 transition-colors"
-              title="Restart / Reset Workspace"
+              title="Reset & Reboot Workspace"
             >
               <Power className="w-4 h-4" />
             </button>

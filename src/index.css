@@ -7,6 +7,7 @@
     --glass-blur: 28px;
     --glass-opacity: 0.14;
     --specular-opacity: 0.28;
+    --window-radius: 16px;
   }
 
   * {
@@ -115,3 +116,35 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* GPU hardware acceleration hint for windows */
+.window-frame-surface {
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--window-radius, 16px);
+}
+
+/* Reduce Motion preference */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@keyframes boot-dots-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.boot-spinner-8step {
+  animation: boot-dots-spin 0.88s steps(8, end) infinite;
+}
+
+

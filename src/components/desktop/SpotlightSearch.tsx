@@ -3,13 +3,11 @@ import {
   Search, 
   ArrowRight,
   Command,
-  Calculator as CalcIcon,
-  Folder,
-  FileText
+  Calculator as CalcIcon
 } from 'lucide-react';
 import { AppId, VirtualFile } from '../../types/os';
 import { sound } from '../../utils/sound';
-import { AppGlassIcon } from './LiquidIcons';
+import { AppGlassIcon, FolderGlassIcon, DocumentGlassIcon } from './LiquidIcons';
 
 interface SpotlightProps {
   isOpen: boolean;
@@ -58,6 +56,7 @@ export const SpotlightSearch: React.FC<SpotlightProps> = ({
     { id: 'app-notion', type: 'app', title: 'Liquid Workspace (Notion)', subtitle: 'Multi-view Kanban Board & Modular Spec Canvas', icon: <AppGlassIcon appId="notion" size={28} />, action: () => onOpenApp('notion') },
     { id: 'app-files', type: 'app', title: 'Liquid Files', subtitle: 'Storage & Document Organizer', icon: <AppGlassIcon appId="files" size={28} />, action: () => onOpenApp('files') },
     { id: 'app-notes', type: 'app', title: 'Liquid Notes', subtitle: 'Distraction-Free Markdown Prose & Specs', icon: <AppGlassIcon appId="notes" size={28} />, action: () => onOpenApp('notes') },
+    { id: 'app-calendar', type: 'app', title: 'Liquid Calendar', subtitle: 'Schedule Appointments, Events & Year Milestones', icon: <AppGlassIcon appId="calendar" size={28} />, action: () => onOpenApp('calendar') },
     { id: 'app-studio', type: 'app', title: 'Liquid Studio', subtitle: 'Optical Canvas & Glass Filter Lab', icon: <AppGlassIcon appId="studio" size={28} />, action: () => onOpenApp('studio') },
     { id: 'app-audio', type: 'app', title: 'Ambient Audio Flow', subtitle: 'Procedural Atmospheric Soundscapes', icon: <AppGlassIcon appId="audio" size={28} />, action: () => onOpenApp('audio') },
     { id: 'app-terminal', type: 'app', title: 'Liquid Shell', subtitle: 'Unix Shell & Command Interface', icon: <AppGlassIcon appId="terminal" size={28} />, action: () => onOpenApp('terminal') },
@@ -100,7 +99,7 @@ export const SpotlightSearch: React.FC<SpotlightProps> = ({
         subtitle: `Virtual File · ${f.size} · ${f.updatedAt}`,
         icon: (
           <div className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center">
-            {f.type === 'folder' ? <Folder className="w-4 h-4 text-sky-400" /> : <FileText className="w-4 h-4 text-slate-300" />}
+            {f.type === 'folder' ? <FolderGlassIcon size={18} /> : <DocumentGlassIcon size={18} />}
           </div>
         ),
         action: () => onOpenFile(f),

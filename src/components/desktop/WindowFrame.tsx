@@ -51,6 +51,40 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
 }) => {
   const [showOpacitySlider, setShowOpacitySlider] = useState(false);
   const [isDraggingNow, setIsDraggingNow] = useState(false);
+  const [isResizingNow, setIsResizingNow] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [isMinimizing, setIsMinimizing] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Trigger smooth entrance after paint without keyframe flicker
+  React.useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      setIsMounted(true);
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, []);
+
+  // Snappy, non-blocking exit animation before invoking onClose
+  const handleAnimatedClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isClosing) return;
+    setIsClosing(true);
+    sound.playWindowClose();
+    setTimeout(() => {
+      onClose();
+    }, 150);
+  };
+
+  // Snappy glide animation before invoking onMinimize
+  const handleAnimatedMinimize = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isMinimizing) return;
+    setIsMinimizing(true);
+    sound.playWindowClose();
+    setTimeout(() => {
+      onMinimize();
+    }, 150);
+  };
 
   // Universal Drag Handler for Mouse, Touch & Finger
   const handleStartDrag = (e: React.MouseEvent | React.TouchEvent | React.PointerEvent) => {
@@ -126,6 +160,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       e.preventDefault();
     }
     onFocus();
+    setIsResizingNow(true);
 
     const { x: startMouseX, y: startMouseY } = getCoords(e);
     const startX = win.x;
@@ -171,6 +206,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
     };
 
     const onPointerEnd = () => {
+      setIsResizingNow(false);
       window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('mouseup', onPointerEnd);
       window.removeEventListener('touchmove', onPointerMove);
@@ -206,22 +242,46 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   }
 
   const opacity = win.glassOpacity ?? 0.16;
+  const isInteracting = isDraggingNow || isResizingNow;
+
+  let animScale = 1;
+  let animOpacity = 1;
+  let animOffsetY = 0;
+
+  if (isClosing) {
+    animScale = 0.96;
+    animOpacity = 0;
+    animOffsetY = 8;
+  } else if (isMinimizing) {
+    animScale = 0.88;
+    animOpacity = 0;
+    animOffsetY = 28;
+  } else if (!isMounted) {
+    animScale = 0.96;
+    animOpacity = 0;
+    animOffsetY = 6;
+  }
 
   return (
     <div
       onMouseDown={onFocus}
       onTouchStart={onFocus}
       style={{
-        transform: `translate3d(${win.x}px, ${win.y}px, 0)`,
+        transform: `translate3d(${win.x}px, ${win.y + animOffsetY}px, 0) scale(${animScale})`,
         width: `${win.width}px`,
         height: `${win.height}px`,
         zIndex: win.zIndex,
         backgroundColor: `rgba(10, 16, 28, ${opacity})`,
+        opacity: animOpacity,
+        borderRadius: 'var(--window-radius, 16px)',
+        transition: isInteracting
+          ? 'none'
+          : 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease, width 180ms cubic-bezier(0.16, 1, 0.3, 1), height 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease',
       }}
-      className={`absolute top-0 left-0 pointer-events-auto rounded-2xl flex flex-col overflow-hidden transition-shadow duration-150 border backdrop-blur-2xl ${
+      className={`absolute top-0 left-0 pointer-events-auto flex flex-col overflow-hidden border backdrop-blur-2xl window-frame-surface ${
         isActive
           ? 'border-white/30 shadow-[0_24px_64px_-10px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-white/10'
-          : 'border-white/14 shadow-[0_16px_36px_-8px_rgba(0,0,0,0.45)] opacity-95'
+          : 'border-white/14 shadow-[0_16px_36px_-8px_rgba(0,0,0,0.45)]'
       }`}
     >
       {/* Specular Rim Sheen */}
@@ -300,7 +360,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         {/* Right: GNOME Action Buttons (Minimize, Maximize, Close) */}
         <div className="flex items-center gap-1.5 z-10" data-no-drag>
           <button
-            onClick={(e) => { e.stopPropagation(); sound.playWindowClose(); onMinimize(); }}
+            onClick={handleAnimatedMinimize}
             className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title="Minimize"
           >
@@ -318,7 +378,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
             )}
           </button>
           <button
-            onClick={(e) => { e.stopPropagation(); sound.playWindowClose(); onClose(); }}
+            onClick={handleAnimatedClose}
             className="w-7 h-7 rounded-full bg-white/8 hover:bg-rose-500 hover:text-white text-slate-300 flex items-center justify-center transition-colors shadow-xs cursor-pointer"
             title="Close"
           >

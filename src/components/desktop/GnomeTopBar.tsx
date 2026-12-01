@@ -11,7 +11,8 @@ import {
   Power,
   ChevronDown,
   Bell,
-  Calendar as CalendarIcon
+  Calendar as CalendarIcon,
+  LayoutGrid
 } from 'lucide-react';
 import { AppId, WindowInstance } from '../../types/os';
 import { sound } from '../../utils/sound';
@@ -20,20 +21,30 @@ interface GnomeTopBarProps {
   activeWindow: WindowInstance | null;
   activitiesOpen: boolean;
   onToggleActivities: () => void;
+  homeScreenOpen?: boolean;
+  onToggleHomeScreen?: () => void;
   onOpenApp: (appId: AppId) => void;
   onToggleQuickSettings: () => void;
   quickSettingsOpen: boolean;
   clock24h?: boolean;
+  showDate?: boolean;
+  showSeconds?: boolean;
+  doNotDisturb?: boolean;
 }
 
 export const GnomeTopBar: React.FC<GnomeTopBarProps> = ({
   activeWindow,
   activitiesOpen,
   onToggleActivities,
+  homeScreenOpen = false,
+  onToggleHomeScreen,
   onOpenApp,
   onToggleQuickSettings,
   quickSettingsOpen,
   clock24h = false,
+  showDate = true,
+  showSeconds = false,
+  doNotDisturb = false,
 }) => {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -47,6 +58,7 @@ export const GnomeTopBar: React.FC<GnomeTopBarProps> = ({
         now.toLocaleTimeString([], {
           hour: 'numeric',
           minute: '2-digit',
+          ...(showSeconds ? { second: '2-digit' } : {}),
           hour12: !clock24h,
         })
       );
@@ -62,7 +74,7 @@ export const GnomeTopBar: React.FC<GnomeTopBarProps> = ({
     updateTime();
     const interval = setInterval(updateTime, 1000);
     return () => clearInterval(interval);
-  }, [clock24h]);
+  }, [clock24h, showSeconds]);
 
   useEffect(() => {
     const checkAudio = setInterval(() => {
@@ -76,8 +88,25 @@ export const GnomeTopBar: React.FC<GnomeTopBarProps> = ({
   return (
     <>
       <header className="fixed top-0 inset-x-0 h-8 z-50 bg-slate-950/80 backdrop-blur-2xl border-b border-white/10 px-3 flex items-center justify-between text-xs text-slate-200 select-none shadow-md">
-        {/* Left Zone: GNOME Activities Button & Active App Pill */}
+        {/* Left Zone: GNOME Activities Button, Home Screen Button & Active App Pill */}
         <div className="flex items-center gap-2">
+          {/* Home Screen Dashboard Button */}
+          <button
+            onClick={() => {
+              sound.playClick();
+              onToggleHomeScreen?.();
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide transition-all ${
+              homeScreenOpen
+                ? 'bg-sky-500/30 text-sky-200 shadow-xs ring-1 ring-sky-400/40'
+                : 'bg-white/8 hover:bg-white/15 text-slate-200 hover:text-white'
+            }`}
+            title="Toggle Home Screen Dashboard"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-sky-400" />
+            <span>Home</span>
+          </button>
+
           <button
             onClick={() => {
               sound.playClick();
@@ -125,8 +154,13 @@ export const GnomeTopBar: React.FC<GnomeTopBarProps> = ({
                 : 'hover:bg-white/10 text-slate-200 hover:text-white'
             }`}
           >
-            <span className="text-slate-400 font-normal">{dateStr}</span>
-            <span className="font-semibold text-white">{timeStr}</span>
+            {showDate && <span className="text-slate-400 font-normal">{dateStr}</span>}
+            <span className="font-semibold text-white tabular-nums">{timeStr}</span>
+            {doNotDisturb && (
+              <span title="Do Not Disturb active">
+                <Moon className="w-3 h-3 text-indigo-300" />
+              </span>
+            )}
           </button>
 
           {/* GNOME Central Calendar & Notification Drawer */}

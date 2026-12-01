@@ -180,6 +180,7 @@ export const ActivitiesOverview: React.FC<ActivitiesOverviewProps> = ({
             { id: 'notion', name: 'Notion Workspace' },
             { id: 'files', name: 'Files' },
             { id: 'notes', name: 'Notes' },
+            { id: 'calendar', name: 'Calendar' },
             { id: 'studio', name: 'Studio' },
             { id: 'audio', name: 'Sound Flow' },
             { id: 'terminal', name: 'Terminal' },

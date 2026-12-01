@@ -11,7 +11,8 @@ export type AppId =
   | 'excel'
   | 'powerpoint'
   | 'notion'
-  | 'matrix';
+  | 'matrix'
+  | 'calendar';
 
 export interface AppMetadata {
   id: AppId;
@@ -55,6 +56,10 @@ export interface VirtualFile {
   content?: string;
   tags?: string[];
   previewUrl?: string;
+  isShortcut?: boolean;
+  targetAppId?: AppId;
+  targetFileId?: string;
+  isDeleted?: boolean;
 }
 
 export type WallpaperPreset = 
@@ -63,6 +68,10 @@ export type WallpaperPreset =
   | 'solstice-amber'
   | 'boreal-emerald'
   | 'crystal-pearl';
+
+export type AccentColor = 'sky' | 'violet' | 'emerald' | 'rose' | 'amber';
+export type DockIconSize = 'compact' | 'medium' | 'large';
+export type WindowCornerRadius = 'compact' | 'standard' | 'rounded';
 
 export interface SystemSettings {
   wallpaper: WallpaperPreset;
@@ -73,4 +82,14 @@ export interface SystemSettings {
   dockMagnification: boolean;
   clockFormat24h: boolean;
   fluidInteractive: boolean;
+  accentColor?: AccentColor;
+  dockIconSize?: DockIconSize;
+  showDesktopIcons?: boolean;
+  showTopBarDate?: boolean;
+  showClockSeconds?: boolean;
+  windowCornerRadius?: WindowCornerRadius;
+  reduceMotion?: boolean;
+  reduceTransparency?: boolean;
+  doNotDisturb?: boolean;
+  soundVolume?: number; // 0 to 1
 }

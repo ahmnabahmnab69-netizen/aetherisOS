@@ -15,6 +15,29 @@ interface CommandOutput {
   output: React.ReactNode;
 }
 
+const renderNeofetch = () => (
+  <div className="flex items-center gap-6 py-2">
+    <div className="w-24 h-24 shrink-0 flex items-center justify-center">
+      <img
+        src="/assets/aistudio/4350_3f52a2df.png"
+        alt="Aetheris OS"
+        draggable={false}
+        className="w-24 h-24 object-contain select-none drop-shadow-[0_0_14px_rgba(255,255,255,0.12)]"
+      />
+    </div>
+    <div className="space-y-1 text-xs">
+      <p className="text-white font-semibold">aetheris@liquid-os</p>
+      <p className="text-slate-500">------------------</p>
+      <p><span className="text-sky-400">OS:</span> Aetheris Liquid OS x86_64</p>
+      <p><span className="text-sky-400">Kernel:</span> Vitreous Mach 6.4.2</p>
+      <p><span className="text-sky-400">Compositor:</span> Liquid Refraction 60FPS</p>
+      <p><span className="text-sky-400">Uptime:</span> 4 hours, 28 mins</p>
+      <p><span className="text-sky-400">Memory:</span> 4.2 GiB / 16.0 GiB (26%)</p>
+      <p><span className="text-sky-400">Shell:</span> lsh (liquid-shell) v1.2</p>
+    </div>
+  </div>
+);
+
 export const TerminalApp: React.FC<TerminalAppProps> = ({ 
   files, 
   onUpdateFiles, 
@@ -24,29 +47,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
   const [history, setHistory] = useState<CommandOutput[]>([
     {
       command: 'neofetch',
-      output: (
-        <div className="flex gap-6 py-2">
-          <pre className="text-sky-400 font-mono text-xs leading-none select-none">
-{`    .---.      
-   /     \\     
-  | () () |    
-   \\  ^  /     
-    |||||      
-    '---'      
-  A E T H E R  `}
-          </pre>
-          <div className="space-y-1 text-xs">
-            <p className="text-white font-semibold">aetheris@liquid-os</p>
-            <p className="text-slate-500">------------------</p>
-            <p><span className="text-sky-400">OS:</span> Aetheris Liquid OS x86_64</p>
-            <p><span className="text-sky-400">Kernel:</span> Vitreous Mach 6.4.2</p>
-            <p><span className="text-sky-400">Compositor:</span> Liquid Refraction 60FPS</p>
-            <p><span className="text-sky-400">Uptime:</span> 4 hours, 28 mins</p>
-            <p><span className="text-sky-400">Memory:</span> 4.2 GiB / 16.0 GiB (26%)</p>
-            <p><span className="text-sky-400">Shell:</span> lsh (liquid-shell) v1.2</p>
-          </div>
-        </div>
-      )
+      output: renderNeofetch()
     }
   ]);
 
@@ -214,27 +215,7 @@ export const TerminalApp: React.FC<TerminalAppProps> = ({
         break;
 
       case 'neofetch':
-        outputNode = (
-          <div className="flex gap-6 py-2">
-            <pre className="text-sky-400 font-mono text-xs leading-none select-none">
-{`    .---.      
-   /     \\     
-  | () () |    
-   \\  ^  /     
-    |||||      
-    '---'      
-  A E T H E R  `}
-            </pre>
-            <div className="space-y-1 text-xs">
-              <p className="text-white font-semibold">aetheris@liquid-os</p>
-              <p className="text-slate-500">------------------</p>
-              <p><span className="text-sky-400">OS:</span> Aetheris Liquid OS x86_64</p>
-              <p><span className="text-sky-400">Kernel:</span> Vitreous Mach 6.4.2</p>
-              <p><span className="text-sky-400">Compositor:</span> Liquid Refraction 60FPS</p>
-              <p><span className="text-sky-400">Memory:</span> 4.2 GiB / 16.0 GiB (26%)</p>
-            </div>
-          </div>
-        );
+        outputNode = renderNeofetch();
         break;
 
       default:
